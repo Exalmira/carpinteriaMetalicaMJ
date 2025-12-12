@@ -1,0 +1,17 @@
+# Archivos de entorno
+.env.local
+.env.production
+.env.development
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencias
+node_modules/
+
+# Build
+dist/
+.out/
+.vercel

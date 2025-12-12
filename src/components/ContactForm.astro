@@ -1,0 +1,199 @@
+---
+// src/components/ContactForm.astro
+// Formulario de contacto compatible con AstroWind y Vercel
+---
+
+<div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-xl max-w-2xl mx-auto border border-gray-200 dark:border-gray-700">
+  <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2 text-center">
+    Contáctanos
+  </h2>
+  <p class="text-gray-600 dark:text-gray-300 mb-8 text-center">
+    Completa el formulario y nos pondremos en contacto contigo
+  </p>
+
+  <form id="contactForm" class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label for="nombre" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          Nombre completo *
+        </label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          required
+          class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          placeholder="Tu nombre"
+        />
+      </div>
+      
+      <div>
+        <label for="telefono" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          Teléfono
+        </label>
+        <input
+          type="tel"
+          id="telefono"
+          name="telefono"
+          class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          placeholder="+51 123 456 789"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        Correo electrónico *
+      </label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+        placeholder="tucorreo@ejemplo.com"
+      />
+    </div>
+
+    <div>
+      <label for="mensaje" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        Mensaje *
+      </label>
+      <textarea
+        id="mensaje"
+        name="mensaje"
+        rows="4"
+        required
+        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+        placeholder="Describe tu consulta o proyecto..."
+      ></textarea>
+    </div>
+
+    <!-- Mensaje de estado -->
+    <div id="formMessage" class="hidden p-4 rounded-lg text-center font-medium"></div>
+
+    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+      <button
+        type="submit"
+        id="submitBtn"
+        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+      >
+        <span id="submitText">Enviar mensaje</span>
+        <span id="loadingSpinner" class="hidden ml-2">
+          <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </span>
+      </button>
+      
+      <button
+        type="reset"
+        class="px-6 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+      >
+        Limpiar
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const contactForm = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const formMessage = document.getElementById('formMessage');
+
+    if (!contactForm || !submitBtn || !submitText || !loadingSpinner || !formMessage) {
+      console.error('No se encontraron todos los elementos del formulario');
+      return;
+    }
+
+    contactForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      
+      // Mostrar estado de carga
+      submitText.textContent = 'Enviando...';
+      loadingSpinner.classList.remove('hidden');
+      submitBtn.disabled = true;
+      formMessage.classList.add('hidden');
+
+      try {
+        const formData = new FormData(this);
+        const data = {
+          nombre: formData.get('nombre') || '',
+          telefono: formData.get('telefono') || '',
+          email: formData.get('email') || '',
+          mensaje: formData.get('mensaje') || '',
+        };
+
+        console.log('Enviando datos:', data);
+
+        // Usar URL absoluta para compatibilidad con Vercel
+        const baseUrl = window.location.origin;
+        const apiUrl = `${baseUrl}/api/contact`;
+        
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        console.log('Status:', response.status);
+
+        const responseText = await response.text();
+        let result;
+        
+        try {
+          result = JSON.parse(responseText);
+        } catch (parseError) {
+          console.error('Error parseando respuesta:', parseError);
+          throw new Error('Respuesta inválida del servidor');
+        }
+
+        if (!response.ok) {
+          throw new Error(result.message || `Error HTTP: ${response.status}`);
+        }
+
+        console.log('Resultado:', result);
+
+        if (result.success) {
+          // Éxito
+          formMessage.textContent = result.message;
+          formMessage.className = 'p-4 rounded-lg bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700 text-center font-medium';
+          formMessage.classList.remove('hidden');
+          
+          // Limpiar formulario
+          contactForm.reset();
+          
+          // Ocultar mensaje después de 5 segundos
+          setTimeout(() => {
+            formMessage.classList.add('hidden');
+          }, 5000);
+        } else {
+          throw new Error(result.message || 'Error desconocido');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        
+        // Mostrar error
+        formMessage.textContent = '❌ ' + error.message;
+        formMessage.className = 'p-4 rounded-lg bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 text-center font-medium';
+        formMessage.classList.remove('hidden');
+      } finally {
+        // Restaurar estado normal
+        submitText.textContent = 'Enviar mensaje';
+        loadingSpinner.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Limpiar mensaje al resetear formulario
+    contactForm.addEventListener('reset', function () {
+      formMessage.classList.add('hidden');
+    });
+  });
+</script>
